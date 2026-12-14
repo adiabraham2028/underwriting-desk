@@ -13,7 +13,7 @@ import threading
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 
 def build_app(profile, assets, secret, port):

@@ -19,6 +19,27 @@ async def test():
         app = build_app(Path(d), root / "ui", key, 39809)
         from services.t12_profiles import statement_profile, compatible
         from services.local_classification import classify_or_split
+        from services.local_sheet import prepare_local_sheet, SheetError
+        from services.excel_extractor import extract_excel_text_with_row_map
+        from services.t12_extractor import detect_period_start
+        header = "Line,Apr,May,Jun,Jul,Aug,Sep,Oct,Nov,Dec,Jan,Feb,Mar,Total"
+        years = "," + ",".join(["2031"] * 9 + ["2032"] * 3)
+        amounts = ",".join(["1"] * 12) + ",12"
+        source = "\n".join(["Income", "Example property", "12 Month Statement", "", header, years,
+                            "Unit revenue," + amounts, "", "Expenses", "Example property",
+                            "12 Month Statement", "", header, years, "Repairs," + amounts])
+        sheet = prepare_local_sheet(source.encode(), "Monthly.csv", "t12")
+        text, _ = extract_excel_text_with_row_map(sheet.data)
+        assert detect_period_start(text) == "2031-04-01"
+        assert "Unit revenue" in text and "Repairs" in text
+        for invalid in (source.replace("Example property", "Other property", 1),
+                        "Line,Period to Date,Year to Date\nItem,2,2"):
+            try:
+                prepare_local_sheet(invalid.encode(), "Check.csv", "t12")
+            except SheetError:
+                pass
+            else:
+                raise AssertionError("Ambiguous or summary-only data accepted")
         from services.classification_memory import effective_scope
         layout = {"family": "monthly", "headers": ["Description", "<month>", "<month>"]}
         chart = [{"name": "Fictional line " + str(i), "account_code": str(i)} for i in range(6)]

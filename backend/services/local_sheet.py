@@ -455,6 +455,9 @@ def _wide(rows, idx, layout, formulas, months):
             raise SheetError(
                 f"Row {i} has values beyond the column headings. Check delimiters or add the missing headings."
             )
+        if row and all((not _text(c) or re.fullmatch("[-—–=]{2,}", _text(c)) for c in row)):
+            projected.append([])
+            continue
         line = _get(row, desc)
         acct = _get(row, code)
         if not _text(acct):
@@ -822,6 +825,87 @@ def _rr(rows, idx, layout, formulas, detail):
     return out
 
 
+def _split_dates(rows):
+    split = []
+    for i in range(len(rows) - 1):
+        row = rows[i]
+        if len(row) < 12:
+            continue
+        if not any(
+            (
+                isinstance(v, str)
+                and re.fullmatch("[a-zA-Z]{3,9}\\.?", v.strip())
+                and (v.strip().rstrip(".").lower() in _MONTH_WORD)
+                for v in row
+            )
+        ):
+            continue
+        spec = _t12_header(row)
+        if not spec or spec[0] != "t12_wide" or len(spec[1]) != 12:
+            continue
+        pairs = spec[1]
+        if any((y is not None for _, (y, _) in pairs)):
+            continue
+        year_row = rows[i + 1]
+        columns = {j for j, _ in pairs}
+        if any((_text(v) for j, v in enumerate(year_row) if j not in columns)):
+            continue
+        years = [_text(_get(year_row, j)).removesuffix(".0") for j, _ in pairs]
+        if not any((re.fullmatch("(?:19|20)\\d{2}", y) for y in years)):
+            continue
+        if not all((re.fullmatch("(?:19|20)\\d{2}", y) for y in years)):
+            raise SheetError("Check the year below each T12 month. Some are missing or unreadable.")
+        dated = [(j, (int(y), m)) for y, (j, (_, m)) in zip(years, pairs)]
+        _chronological(dated)
+        rows[i] = list(row)
+        for j, (year, month) in dated:
+            rows[i][j] = date(year, month, 1)
+        rows[i + 1] = []
+        split.append(i)
+    if not split:
+        return None
+    if len(split) == 1:
+        return "split_year"
+
+    def caption(idx):
+        values = [_norm(x) for x in rows[idx] if _text(x)]
+        return values[0] if len(values) == 1 else ""
+
+    def section(idx):
+        titles = [
+            (n, caption(n)) for n in range(max(0, idx - 5), idx) if any((_text(c) for c in rows[n]))
+        ]
+        if len(titles) < 3:
+            return None
+        (start, title), (_, name), (_, period) = titles[-3:]
+        kind = re.match("^(income|expenses?)\\b", title)
+        if (
+            not kind
+            or not name
+            or (not re.match("^12\\s+month\\s+statement\\b", period))
+            or any((not caption(n) for n, _ in titles[-3:]))
+        ):
+            return None
+        return (start, kind[1].rstrip("s"), name)
+
+    if len(split) == 2 and rows[split[0]] == rows[split[1]]:
+        first, second = [section(i) for i in split]
+        if (
+            first
+            and second
+            and (first[1] == "income")
+            and (second[1] == "expense")
+            and (first[2] == second[2])
+            and (second[0] > split[0] + 2)
+        ):
+            for n in range(second[0], split[1] + 1):
+                rows[n] = []
+            return "split_year_sections"
+    raise SheetError(
+        "More than one statement found. Separate the properties or periods before importing."
+    )
+
+
 def _candidate(rows, kind):
     found = []
     for i, row in enumerate(rows[:180]):
@@ -882,9 +966,18 @@ def prepare_local_sheet(file_bytes, filename, document_type):
     try:
         match = None
         sheets = 0
+        summary_only = False
         for title, rows, formulas in _sheets(file_bytes, ext):
             sheets += 1
+            style = _split_dates(rows) if document_type == "t12" else None
             candidate = _candidate(rows, document_type)
+            if not candidate and document_type == "t12":
+                summary_only |= any(
+                    (
+                        {"period to date", "year to date"} <= {_norm(v) for v in row}
+                        for row in rows[:60]
+                    )
+                )
             if candidate:
                 if match and document_type == "rent_roll":
                     source_status = "name" not in [
@@ -901,16 +994,20 @@ def prepare_local_sheet(file_bytes, filename, document_type):
                     raise SheetError(
                         f"Both {match[0]!r} and {title!r} contain matching tables. Export only the intended sheet."
                     )
-                match = (title, rows, formulas, candidate)
+                match = (title, rows, formulas, candidate, style)
         if not match:
             if document_type == "rent_roll":
                 raise SheetError(
                     "No rent roll found. Put Unit, Status and Market Rent in one header row. Include Floor Plan and SF for plan matching."
                 )
+            if summary_only:
+                raise SheetError(
+                    "This statement shows period and year-to-date totals. Export the underlying 12 monthly columns to create a T12. Summary balances cannot determine individual months."
+                )
             raise SheetError(
                 "No T12 found. Include a description and 12 consecutive month columns, or one row per description, month and amount."
             )
-        title, rows, formulas, (idx, headers, family, detail) = match
+        title, rows, formulas, (idx, headers, family, detail), style = match
         layout = dict(
             family=family, headers=headers, sheet=title, header_row=idx + 1, container=ext
         )
@@ -920,6 +1017,13 @@ def prepare_local_sheet(file_bytes, filename, document_type):
         else:
             output = _long(rows, idx, layout, formulas)
         notices = layout.pop("notices", [])
+        if style:
+            layout["family"] += "_" + style
+            notices.append("Matched monthly headings to the year row below them.")
+            if style == "split_year_sections":
+                notices.append(
+                    "Combined income and expense sections with matching property and period headers."
+                )
         if sheets > 1:
             notices.append(f"Read the table on sheet {title!r} at row {idx + 1}.")
         warning = "\n".join(notices) or None
