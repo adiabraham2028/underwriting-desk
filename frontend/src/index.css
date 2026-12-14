@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background-color: #f9fafb;
+}
+
+#luckysheet-container {
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+}
+
+.leaflet-container {
+  height: 100%;
+  width: 100%;
+  border-radius: 0.5rem;
+}
+
+
+.leaflet-pane { z-index: 0 !important; }
+.leaflet-top,
+.leaflet-bottom { z-index: 1 !important; }
+
+
+.desktop {
+  --ink: #132d3e;
+  --muted: #526774;
+  --evergreen: #086958;
+  --rule: #dce4e6;
+  --paper: #f4f7f7;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.desktop body, .desktop #root > .min-h-screen { background: var(--paper); }
+.desktop body { min-width: 320px; -webkit-font-smoothing: antialiased; }
+.desktop h1 { color: var(--ink); font-weight: 650; font-size: 1.75rem; line-height: 1.2; letter-spacing: -.03em; }
+.desktop h2 { letter-spacing: -.012em; }
+.desktop a:focus-visible, .desktop button:focus-visible, .desktop input:focus-visible,
+.desktop select:focus-visible, .desktop textarea:focus-visible, .desktop summary:focus-visible {
+  outline: 3px solid #519f92;
+  outline-offset: 2px;
+}
+.desktop button:disabled { opacity: .55; cursor: not-allowed; }
+.desktop :is(.bg-blue-600,.bg-blue-700) { background-color: var(--evergreen); }
+.desktop :is(.text-blue-600,.text-blue-700,.text-blue-800) { color: var(--evergreen); }
+.desktop .bg-blue-50 { background-color: #ebf6f3; }
+.desktop .border-blue-600 { border-color: var(--evergreen); }
+.desktop .border-blue-200 { border-color: #bcded6; }
+.desktop :is(.bg-blue-600,.bg-blue-700):is(button,a):enabled:hover { background-color: #064f44; }
+.desktop .text-gray-400 { color: #667985; }
+.desktop .text-gray-500 { color: #536774; }
+.desktop .text-blue-100 { color: #d0f0e9; }
+.desktop .max-w-7xl { width: 94%; }
+.desktop .page-note { margin: .5rem 0 1.75rem; font-size: .9375rem; color: var(--muted); line-height: 1.55; }
+.desktop .primary, .desktop .secondary, .desktop .destructive, .desktop .field {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.5rem;
+  border-radius: .5rem;
+  padding: .5rem 1rem;
+  font-size: .875rem;
+  font-weight: 550;
+  border: 1px solid transparent;
+  line-height: 1.5;
+  transition: background-color .15s, border-color .15s;
+}
+.desktop .primary { color: white; background: var(--evergreen); }
+.desktop .primary:enabled:hover, .desktop a.primary:hover { background: #055246; }
+.desktop .destructive { color: white; background: #b12222; }
+.desktop .secondary, .desktop .field { border-color: #ced9dc; background: white; }
+.desktop .field { font-weight: 400; padding: .5rem .75rem; }
+.desktop .field.pl-9 { padding-left: 2.25rem; }
+.desktop .secondary:enabled:hover, .desktop a.secondary:hover { background: #f1f6f6; border-color: #9aafaf; }
+.desktop .field::placeholder { color: #788892; }
+.desktop .sheet { background: white; border: 1px solid var(--rule); border-radius: .875rem; box-shadow: 0 2px 3px #142e4204; }
+.workspace-header { background: #132e3c; color: white; }
+.workspace-nav { min-height: 4.4rem; }
+.workspace-wordmark {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  letter-spacing: .12em;
+  font-size: 1.05rem;
+  line-height: 1.12;
+  font-weight: 750;
+  margin-right: 2rem;
+}
+.workspace-wordmark small { display: block; color: #c4d4db; font-size: .74rem; font-weight: 450; letter-spacing: .025em; }
+.workspace-nav-links { display: flex; gap: 1.25rem; }
+.workspace-nav-links a, .local-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  color: #c7d5dc;
+  font-size: .875rem;
+  font-weight: 500;
+  padding: .25rem .35rem;
+  white-space: nowrap;
+}
+.workspace-nav-links a:hover, .workspace-nav-links .current, .local-link:hover { color: white; }
+.workspace-nav-links .current { box-shadow: inset 0 -3px #92dbc7; }
+.local-link { color: #b5e5d9; margin-left: auto; font-size: .8125rem; }
+.local-link.active { color: white; box-shadow: inset 0 -3px #92dbc7; }
+.desktop-intro { max-width: 68rem; margin: clamp(1rem, 7vh, 5.5rem) auto 3rem; overflow: hidden; }
+.intro-top { display: flex; gap: 2.5rem; align-items: center; justify-content: space-between; padding: clamp(2rem, 5vw, 4.25rem); }
+.intro-top .eyebrow { text-transform: uppercase; color: var(--evergreen); font-size: .75rem; letter-spacing: .135em; font-weight: 650; margin-bottom: .8rem; }
+.desktop .intro-top h1 { font-size: clamp(1.8rem, 3.1vw, 2.6rem); letter-spacing: -.04em; }
+.intro-top .elevation { flex: 0 1 44%; min-width: 0; }
+.intro-steps { border-top: 1px solid var(--rule); padding: 2rem clamp(2rem, 5vw, 4.25rem); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; background: #fafdfe; }
+.intro-steps li { display: flex; gap: .75rem; font-size: .92rem; }
+.intro-steps strong { font-weight: 600; }
+.intro-steps b { font-size: .75rem; line-height: 1.5rem; letter-spacing: .06em; color: #217865; }
+.intro-steps p { font-size: .85rem; line-height: 1.5; margin-top: .3rem; color: var(--muted); }
+.workspace-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .875rem; }
+.workspace-table th, .workspace-table td { padding: .95rem 1.15rem; }
+.workspace-table th { color: #48606e; font-size: .8rem; font-weight: 550; background: #f6f9fa; white-space: nowrap; }
+.workspace-table tr { border-top: 1px solid #e6ecee; }
+.workspace-table thead tr:first-child { border: 0; }
+.workspace-table tbody tr:hover { background: #f6fbfa; }
+.deal-table tr { position: relative; }
+.deal-link:after { content: ''; position: absolute; inset: 0; }
+.deal-status { display: inline-flex; align-items: center; gap: .35rem; background: #edf2f5; padding: .15rem .55rem; font-size: .8rem; font-weight: 500; color: #42576a; border-radius: 4px; text-transform: capitalize; }
+.deal-status.active { background: #e3f5ee; color: #12624f; }
+.deal-status.closed { background: #eeeef9; color: #454972; }
+@media (max-width: 960px) {
+  .desktop .max-w-7xl { width: 100%; }
+  .workspace-wordmark { margin-right: 0; }
+  .workspace-nav-links { gap: .5rem; }
+  .workspace-nav-links svg { display: none; }
+  .local-link span { display: none; }
+}
+@media (max-width: 680px) {
+  .workspace-nav { flex-wrap: wrap; gap: 0; padding-top: .75rem; }
+  .workspace-nav-links { width: 100%; order: 3; overflow-x: auto; }
+  .workspace-nav-links a { min-height: 3rem; }
+  .local-link span { display: inline; }
+  .intro-steps { grid-template-columns: 1fr; gap: 1.2rem; }
+  .intro-top .elevation { display: none; }
+  .desktop h1 { font-size: 1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .desktop * { transition-duration: 0s !important; }
+}
+.desktop .review-grid { max-height: max(55vh, calc(100vh - 25rem)); }
+.desktop .review-grid td { padding-block: .45rem; }
+.desktop .review-grid td:has(select) { width: 12rem; }
+.desktop .review-grid td:last-child { width: 15.5rem; }
+.desktop .review-grid select { padding-block: .35rem; }
+.desktop .review-grid tbody tr:focus-within { background: #f0f8f6; }
+.desktop .file-action { display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .5rem; color: #4b5d67; }
+.desktop .file-action:hover { background-color: #edf2f3; }
+.desktop .file-action.hover\:text-red-700:hover { color: #a71d1d; }
+
+
+@media (max-height: 830px) {
+  .desktop .workspace-nav { min-height: 3.65rem; }
+  .desktop .deal-page, .desktop .review-page { padding-top: .8rem; padding-bottom: .75rem; }
+  .desktop .deal-page > .mb-4, .desktop .review-page > .mb-5,
+  .desktop .review-page > .mb-4 { margin-bottom: .6rem; }
+  .desktop .deal-page > .mb-6 { margin-bottom: .8rem; }
+  .desktop .review-heading, .desktop .remember-panel, .desktop .review-banner { padding: .65rem 1rem; }
+  .desktop .review-heading .mb-2 { margin-bottom: .18rem; }
+  .desktop .review-heading .mt-2 { margin-top: .18rem; }
+  .desktop .review-heading h1, .desktop .deal-page h1 { font-size: 1.43rem; }
+  .desktop .review-grid { max-height: max(18rem, calc(100vh - 20rem)); }
+  .desktop .review-grid td { padding-block: .3rem; }
+  .desktop .review-page [aria-label="Filter line items"] { padding-block: .5rem; }
+  .desktop .deal-page .model-frame { height: calc(100vh - 14.5rem); }
+  .desktop .deal-page:has(.review-banner) .model-frame { height: calc(100vh - 19rem); }
+}

@@ -1,0 +1,7 @@
+{
+  "name": "underwriting-desk",
+  "productName": "Underwriting Desk",
+  "version": "0.2.0",
+  "main": "main.cjs",
+  "private": true
+}
